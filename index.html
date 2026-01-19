@@ -1,0 +1,2664 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>代行依頼フォーム - 管理画面</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://apis.google.com/js/api.js"></script>
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --primary-light: #818cf8;
+            --accent: #f59e0b;
+            --danger: #ef4444;
+            --success: #10b981;
+            --bg: #fafafa;
+            --bg-subtle: #f5f5f5;
+            --surface: #ffffff;
+            --text: #18181b;
+            --text-light: #71717a;
+            --text-lighter: #a1a1aa;
+            --border: #e4e4e7;
+            --border-light: #f4f4f5;
+        }
+
+        body {
+            font-family: 'Inter', 'Noto Sans JP', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .app {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 3rem 2.5rem;
+            border-radius: 24px;
+            margin-bottom: 2rem;
+            box-shadow: 0 20px 60px rgba(102, 126, 234, 0.25);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .header h1 {
+            font-size: 2.25rem;
+            font-weight: 800;
+            margin-bottom: 0.75rem;
+            letter-spacing: -0.02em;
+            position: relative;
+        }
+
+        .header p {
+            opacity: 0.95;
+            font-size: 1.05rem;
+            font-weight: 400;
+            position: relative;
+        }
+
+        .nav {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            background: var(--surface);
+            padding: 0.5rem;
+            border-radius: 16px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            flex: 1;
+            min-width: 140px;
+            padding: 0.875rem 1.5rem;
+            border: none;
+            background: transparent;
+            color: var(--text-light);
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 12px;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        .nav-btn:hover {
+            background: var(--bg-subtle);
+            color: var(--text);
+        }
+
+        .nav-btn.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+            transform: translateY(-1px);
+        }
+
+        .card {
+            background: var(--surface);
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border-light);
+            animation: fadeIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card h2 {
+            font-size: 1.75rem;
+            margin-bottom: 0.75rem;
+            color: var(--text);
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .card-description {
+            color: var(--text-light);
+            margin-bottom: 2rem;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .form-group {
+            margin-bottom: 1.75rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.625rem;
+            font-weight: 600;
+            color: var(--text);
+            font-size: 0.95rem;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.875rem 1.125rem;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+            font-family: inherit;
+            background: var(--surface);
+            color: var(--text);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .form-group input::placeholder {
+            color: var(--text-lighter);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.625rem;
+            margin-top: 0.75rem;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 0.625rem;
+            padding: 0.75rem 1rem;
+            background: var(--bg-subtle);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1.5px solid transparent;
+            white-space: nowrap;
+        }
+
+        .checkbox-item:hover {
+            background: #e0e7ff;
+            border-color: var(--primary-light);
+        }
+
+        .checkbox-item input[type="checkbox"],
+        .checkbox-item input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: var(--primary);
+        }
+
+        .checkbox-item label {
+            cursor: pointer;
+            margin: 0;
+            font-weight: 500;
+            font-size: 0.9rem;
+            color: var(--text);
+            white-space: nowrap;
+        }
+
+        .btn {
+            padding: 0.875rem 1.75rem;
+            border: none;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: var(--bg-subtle);
+            color: var(--text);
+            border: 1.5px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--primary);
+            background: white;
+            color: var(--primary);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+            transform: translateY(-1px);
+        }
+
+        .btn-small {
+            padding: 0.625rem 1.25rem;
+            font-size: 0.875rem;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .item-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .item-card {
+            padding: 1.75rem;
+            background: var(--bg-subtle);
+            border-radius: 16px;
+            border: 1.5px solid transparent;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .item-card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 8px 24px rgba(99, 102, 241, 0.12);
+            transform: translateY(-2px);
+        }
+
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+        }
+
+        .item-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text);
+            letter-spacing: -0.01em;
+        }
+
+        .item-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.25rem;
+            color: var(--text-light);
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+
+        .item-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .item-actions {
+            display: flex;
+            gap: 0.625rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.375rem 0.875rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.01em;
+        }
+
+        .badge-primary {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .badge-success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .badge-warning {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 1rem;
+            color: var(--text-light);
+        }
+
+        .empty-state-icon {
+            font-size: 3.5rem;
+            margin-bottom: 1.5rem;
+            opacity: 0.4;
+        }
+
+        .empty-state h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+            color: var(--text);
+        }
+
+        .slot-selection {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .slot-btn {
+            padding: 1rem;
+            text-align: center;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            font-weight: 600;
+            background: white;
+            font-size: 0.95rem;
+        }
+
+        .slot-btn:hover:not(.slot-btn-disabled) {
+            border-color: var(--primary);
+            background: var(--primary);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
+        }
+
+        .slot-btn.selected {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        .slot-btn-disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .success-message {
+            padding: 1.75rem;
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+            color: #065f46;
+            border-radius: 16px;
+            border-left: 4px solid var(--success);
+            margin-top: 1rem;
+        }
+
+        .success-message h3 {
+            margin-bottom: 0.5rem;
+            font-size: 1.25rem;
+        }
+
+        .field-builder {
+            background: linear-gradient(135deg, #fafafa 0%, #f5f5f5 100%);
+            padding: 2rem;
+            border-radius: 16px;
+            margin-top: 1.5rem;
+            border: 1.5px solid var(--border);
+        }
+
+        .field-builder h3 {
+            margin-bottom: 1.25rem;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .field-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .field-item {
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+            padding: 1.125rem;
+            background: white;
+            border-radius: 12px;
+            border: 1.5px solid var(--border-light);
+            transition: all 0.2s ease;
+        }
+
+        .field-item:hover {
+            border-color: var(--primary-light);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+
+        .field-item-content {
+            flex: 1;
+        }
+
+        .field-item-label {
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 0.25rem;
+        }
+
+        .field-item-type {
+            font-size: 0.85rem;
+            color: var(--text-light);
+        }
+
+        .field-item-options {
+            font-size: 0.8rem;
+            color: var(--text-lighter);
+            margin-top: 0.375rem;
+        }
+
+        .field-item-note {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            margin-top: 0.375rem;
+            font-style: italic;
+        }
+
+        .help-text {
+            font-size: 0.875rem;
+            color: var(--text-light);
+            margin-top: 0.5rem;
+            padding: 0.75rem;
+            background: var(--bg-subtle);
+            border-radius: 8px;
+            border-left: 3px solid var(--primary-light);
+        }
+
+        .field-add-container {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 2px dashed var(--border);
+            transition: all 0.2s ease;
+        }
+
+        .field-add-container:hover {
+            border-color: var(--primary-light);
+        }
+
+        .days-display {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.75rem;
+        }
+
+        .day-badge {
+            padding: 0.375rem 0.875rem;
+            background: #dbeafe;
+            color: #1e40af;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .options-editor {
+            margin-top: 1.25rem;
+            padding: 1.25rem;
+            background: white;
+            border-radius: 12px;
+            border: 1.5px solid var(--border);
+        }
+
+        .options-editor h4 {
+            font-size: 0.95rem;
+            margin-bottom: 1rem;
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        .option-item {
+            display: flex;
+            gap: 0.625rem;
+            margin-bottom: 0.625rem;
+        }
+
+        .option-item input {
+            flex: 1;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 1rem;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 24px;
+            max-width: 750px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(30px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .modal-header h3 {
+            font-size: 1.5rem;
+            color: var(--text);
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+
+        .close-btn {
+            background: var(--bg-subtle);
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-light);
+            padding: 0;
+            width: 2.5rem;
+            height: 2.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            transition: all 0.2s ease;
+        }
+
+        .close-btn:hover {
+            background: var(--border);
+            color: var(--text);
+        }
+
+        .info-box {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border-left: 4px solid var(--accent);
+            padding: 1.25rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        /* スクロールバーのカスタマイズ */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-subtle);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-lighter);
+        }
+
+        /* レスポンシブ対応 */
+        @media (max-width: 768px) {
+            .app {
+                padding: 1rem;
+            }
+
+            .header {
+                padding: 2rem 1.5rem;
+            }
+
+            .header h1 {
+                font-size: 1.75rem;
+            }
+
+            .card {
+                padding: 1.5rem;
+            }
+
+            .modal-content {
+                padding: 1.5rem;
+            }
+
+            .nav {
+                flex-direction: column;
+            }
+
+            .nav-btn {
+                min-width: auto;
+            }
+        }
+
+        /* Googleカレンダー連携用のスタイル */
+        .google-connect {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 2px solid var(--border);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .google-status {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--danger);
+            animation: pulse 2s infinite;
+        }
+
+        .status-indicator.connected {
+            background: var(--success);
+            animation: none;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .btn-google {
+            background: white;
+            color: var(--text);
+            border: 2px solid var(--border);
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+
+        .btn-google:hover {
+            border-color: var(--primary);
+            transform: translateY(-1px);
+        }
+
+        /* カレンダーUI用のスタイル */
+        .calendar-container {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 2px solid var(--border);
+            margin-top: 1rem;
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .calendar-header h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .calendar-nav {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .calendar-nav-btn {
+            background: white;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 1.2rem;
+        }
+
+        .calendar-nav-btn:hover {
+            background: var(--bg-subtle);
+            border-color: var(--primary);
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 0.5rem;
+        }
+
+        .calendar-day-header {
+            text-align: center;
+            padding: 0.75rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: var(--text-light);
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 500;
+            background: white;
+        }
+
+        .calendar-day:hover:not(.calendar-day-disabled):not(.calendar-day-empty) {
+            background: var(--primary-light);
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .calendar-day.calendar-day-selected {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .calendar-day.calendar-day-disabled {
+            background: var(--bg-subtle);
+            color: var(--text-lighter);
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        .calendar-day.calendar-day-empty {
+            border: none;
+            cursor: default;
+        }
+
+        .calendar-day.calendar-day-today {
+            border-color: var(--primary);
+            font-weight: 700;
+        }
+    </style>
+    
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import { getDatabase, ref, set, get, onValue, remove } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js';
+        
+        const firebaseConfig = {
+            apiKey: "AIzaSyDYJl2Pz6PGkpFh1raMFTWsItOJ6CAMYPo",
+            authDomain: "booking-system-2edbd.firebaseapp.com",
+            databaseURL: "https://booking-system-2edbd-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "booking-system-2edbd",
+            storageBucket: "booking-system-2edbd.firebasestorage.app",
+            messagingSenderId: "189201164990",
+            appId: "1:189201164990:web:99a36e48a3fe1f2a8b4cef"
+        };
+        
+        const app = initializeApp(firebaseConfig);
+        const database = getDatabase(app);
+        
+        // Firebaseをグローバルに公開
+        window.firebaseDB = { database, ref, set, get, onValue, remove };
+    </script>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // Google Calendar API設定
+        const CLIENT_ID = '900360851262-96vh44m3s4j96tdc7ldt7lecbhccven9.apps.googleusercontent.com';
+        const SCOPES = 'https://www.googleapis.com/auth/calendar.events';
+        const DISCOVERY_DOC = 'https://www.googleapis.com/discovery/v1/apis/calendar/v3/rest';
+
+        // Google APIグローバル変数
+        let tokenClient;
+        let gapiInited = false;
+        let gisInited = false;
+
+        // Firebase データベース関数
+        const loadFromStorage = async (key, defaultValue) => {
+            if (!window.firebaseDB) {
+                // Firebaseがまだ初期化されていない場合はlocalStorageを使用
+                const stored = localStorage.getItem(key);
+                return stored ? JSON.parse(stored) : defaultValue;
+            }
+            
+            try {
+                const { database, ref, get } = window.firebaseDB;
+                const snapshot = await get(ref(database, key));
+                if (snapshot.exists()) {
+                    return snapshot.val();
+                }
+                return defaultValue;
+            } catch (error) {
+                console.error('Error loading from Firebase:', error);
+                return defaultValue;
+            }
+        };
+
+        const saveToStorage = async (key, value) => {
+            // localStorageにも保存（バックアップ）
+            localStorage.setItem(key, JSON.stringify(value));
+            
+            if (!window.firebaseDB) {
+                return;
+            }
+            
+            try {
+                const { database, ref, set } = window.firebaseDB;
+                await set(ref(database, key), value);
+            } catch (error) {
+                console.error('Error saving to Firebase:', error);
+            }
+        };
+
+        const FIELD_TYPES = {
+            text: { label: 'テキスト（1行）', hasOptions: false },
+            textarea: { label: 'テキスト（複数行）', hasOptions: false },
+            email: { label: 'メールアドレス', hasOptions: false },
+            tel: { label: '電話番号', hasOptions: false },
+            checkbox: { label: 'チェックボックス（単一）', hasOptions: false },
+            radio: { label: 'ラジオボタン（単一選択）', hasOptions: true },
+            checkboxes: { label: 'チェックボックス（複数選択）', hasOptions: true },
+            select: { label: 'プルダウン', hasOptions: true }
+        };
+
+        // Googleカレンダーから予定を取得する関数
+        async function getCalendarEvents(date) {
+            console.log('getCalendarEvents called for date:', date);
+            
+            if (!gapi.client || !gapi.client.getToken()) {
+                console.log('Google API not initialized or no token');
+                return [];
+            }
+
+            try {
+                const startOfDay = new Date(date + 'T00:00:00');
+                const endOfDay = new Date(date + 'T23:59:59');
+
+                console.log('Fetching events from', startOfDay.toISOString(), 'to', endOfDay.toISOString());
+
+                const response = await gapi.client.calendar.events.list({
+                    calendarId: 'primary',
+                    timeMin: startOfDay.toISOString(),
+                    timeMax: endOfDay.toISOString(),
+                    singleEvents: true,
+                    orderBy: 'startTime',
+                });
+
+                console.log('Calendar events fetched:', response.result.items);
+                return response.result.items || [];
+            } catch (err) {
+                console.error('Error fetching calendar events:', err);
+                return [];
+            }
+        }
+
+        // Googleカレンダーに予定を追加する関数
+        async function addCalendarEvent(title, description, startDateTime, endDateTime) {
+            if (!gapi.client || !gapi.client.getToken()) {
+                throw new Error('Googleカレンダーに接続されていません');
+            }
+
+            try {
+                const event = {
+                    summary: title,
+                    description: description,
+                    start: {
+                        dateTime: startDateTime,
+                        timeZone: 'Asia/Tokyo',
+                    },
+                    end: {
+                        dateTime: endDateTime,
+                        timeZone: 'Asia/Tokyo',
+                    },
+                };
+
+                const response = await gapi.client.calendar.events.insert({
+                    calendarId: 'primary',
+                    resource: event,
+                });
+
+                return response.result;
+            } catch (err) {
+                console.error('Error adding calendar event:', err);
+                throw err;
+            }
+        }
+
+        // 時間が重複しているかチェックする関数
+        function isTimeSlotBusy(events, time, duration, date) {
+            const [hours, minutes] = time.split(':').map(Number);
+            const slotStart = hours * 60 + minutes;
+            const slotEnd = slotStart + duration;
+
+            console.log(`Checking time slot: ${time} (${slotStart}-${slotEnd} minutes) for ${duration} min duration`);
+            console.log(`Number of events to check: ${events.length}`);
+
+            for (const event of events) {
+                if (!event.start || !event.start.dateTime) {
+                    console.log('Skipping event without dateTime:', event);
+                    continue;
+                }
+
+                const eventStart = new Date(event.start.dateTime);
+                const eventEnd = new Date(event.end.dateTime);
+                
+                const eventStartMinutes = eventStart.getHours() * 60 + eventStart.getMinutes();
+                const eventEndMinutes = eventEnd.getHours() * 60 + eventEnd.getMinutes();
+
+                console.log(`Event: ${event.summary || 'No title'} (${eventStartMinutes}-${eventEndMinutes} minutes)`);
+
+                // 重複チェック
+                if (
+                    (slotStart >= eventStartMinutes && slotStart < eventEndMinutes) ||
+                    (slotEnd > eventStartMinutes && slotEnd <= eventEndMinutes) ||
+                    (slotStart <= eventStartMinutes && slotEnd >= eventEndMinutes)
+                ) {
+                    console.log(`⚠️ Time slot ${time} conflicts with event: ${event.summary || 'No title'}`);
+                    return true;
+                }
+            }
+
+            console.log(`✅ Time slot ${time} is available`);
+            return false;
+        }
+
+        // Googleカレンダー連携コンポーネント
+        function GoogleCalendarConnect({ onConnectionChange }) {
+            const [isConnected, setIsConnected] = useState(false);
+            const [userEmail, setUserEmail] = useState('');
+
+            useEffect(() => {
+                // GAPI初期化
+                function gapiLoaded() {
+                    gapi.load('client', initializeGapiClient);
+                }
+
+                async function initializeGapiClient() {
+                    await gapi.client.init({
+                        discoveryDocs: [DISCOVERY_DOC],
+                    });
+                    gapiInited = true;
+                }
+
+                // GIS初期化
+                function gisLoaded() {
+                    tokenClient = google.accounts.oauth2.initTokenClient({
+                        client_id: CLIENT_ID,
+                        scope: SCOPES,
+                        callback: async (response) => {
+                            if (response.error !== undefined) {
+                                throw (response);
+                            }
+                            setIsConnected(true);
+                            onConnectionChange(true);
+                            await getUserInfo();
+                        },
+                    });
+                    gisInited = true;
+                }
+
+                async function getUserInfo() {
+                    try {
+                        const response = await gapi.client.calendar.calendarList.list();
+                        if (response.result.items && response.result.items.length > 0) {
+                            const primaryCal = response.result.items.find(cal => cal.primary);
+                            setUserEmail(primaryCal ? primaryCal.summary : 'Connected');
+                        }
+                    } catch (err) {
+                        console.error('Error getting user info:', err);
+                    }
+                }
+
+                if (typeof gapi !== 'undefined') {
+                    gapiLoaded();
+                }
+                if (typeof google !== 'undefined') {
+                    gisLoaded();
+                }
+            }, []);
+
+            const handleConnect = () => {
+                if (gisInited && gapiInited) {
+                    if (gapi.client.getToken() === null) {
+                        tokenClient.requestAccessToken({prompt: 'consent'});
+                    } else {
+                        tokenClient.requestAccessToken({prompt: ''});
+                    }
+                }
+            };
+
+            const handleDisconnect = () => {
+                const token = gapi.client.getToken();
+                if (token !== null) {
+                    google.accounts.oauth2.revoke(token.access_token);
+                    gapi.client.setToken('');
+                    setIsConnected(false);
+                    setUserEmail('');
+                    onConnectionChange(false);
+                }
+            };
+
+            return (
+                <div className="google-connect">
+                    <div className="google-status">
+                        <div className={`status-indicator ${isConnected ? 'connected' : ''}`}></div>
+                        <div>
+                            <div style={{fontWeight: 600}}>Googleカレンダー</div>
+                            <div style={{fontSize: '0.9rem', color: 'var(--text-light)'}}>
+                                {isConnected ? `接続済み: ${userEmail}` : '未接続'}
+                            </div>
+                        </div>
+                    </div>
+                    {!isConnected ? (
+                        <button className="btn-google" onClick={handleConnect}>
+                            🔗 Googleカレンダーと連携
+                        </button>
+                    ) : (
+                        <button className="btn-google" onClick={handleDisconnect}>
+                            🔌 連携を解除
+                        </button>
+                    )}
+                </div>
+            );
+        }
+
+        function App() {
+            const [currentView, setCurrentView] = useState('admin-types');
+            const [calendarConnected, setCalendarConnected] = useState(false);
+            
+            const [businessTypes, setBusinessTypes] = useState([]);
+            const [slots, setSlots] = useState([]);
+            const [bookings, setBookings] = useState([]);
+            const [isLoading, setIsLoading] = useState(true);
+
+            // Firebaseからデータをリアルタイムで読み込み
+            useEffect(() => {
+                const initData = async () => {
+                    if (window.firebaseDB) {
+                        const { database, ref, onValue } = window.firebaseDB;
+                        
+                        // リアルタイムリスナーを設定
+                        onValue(ref(database, 'businessTypes'), (snapshot) => {
+                            setBusinessTypes(snapshot.val() || []);
+                        });
+                        
+                        onValue(ref(database, 'slots'), (snapshot) => {
+                            setSlots(snapshot.val() || []);
+                        });
+                        
+                        onValue(ref(database, 'bookings'), (snapshot) => {
+                            setBookings(snapshot.val() || []);
+                        });
+                        
+                        setIsLoading(false);
+                    } else {
+                        // Firebaseが利用できない場合はlocalStorageから読み込み
+                        const bTypes = localStorage.getItem('businessTypes');
+                        const slotsData = localStorage.getItem('slots');
+                        const bookingsData = localStorage.getItem('bookings');
+                        
+                        setBusinessTypes(bTypes ? JSON.parse(bTypes) : []);
+                        setSlots(slotsData ? JSON.parse(slotsData) : []);
+                        setBookings(bookingsData ? JSON.parse(bookingsData) : []);
+                        setIsLoading(false);
+                    }
+                };
+                
+                // Firebaseの初期化を待つ
+                const checkFirebase = setInterval(() => {
+                    if (window.firebaseDB) {
+                        clearInterval(checkFirebase);
+                        initData();
+                    }
+                }, 100);
+                
+                // 10秒後にタイムアウト
+                setTimeout(() => {
+                    clearInterval(checkFirebase);
+                    if (!window.firebaseDB) {
+                        initData();
+                    }
+                }, 10000);
+                
+                return () => clearInterval(checkFirebase);
+            }, []);
+
+            useEffect(() => {
+                if (!isLoading && businessTypes.length > 0) {
+                    saveToStorage('businessTypes', businessTypes);
+                }
+            }, [businessTypes, isLoading]);
+
+            useEffect(() => {
+                if (!isLoading && slots.length > 0) {
+                    saveToStorage('slots', slots);
+                }
+            }, [slots, isLoading]);
+
+            useEffect(() => {
+                if (!isLoading) {
+                    saveToStorage('bookings', bookings);
+                }
+            }, [bookings, isLoading]);
+
+            const addBusinessType = (type) => {
+                setBusinessTypes([...businessTypes, { ...type, id: Date.now() }]);
+            };
+
+            const updateBusinessType = (id, updatedType) => {
+                setBusinessTypes(businessTypes.map(t => t.id === id ? { ...t, ...updatedType } : t));
+            };
+
+            const deleteBusinessType = (id) => {
+                setBusinessTypes(businessTypes.filter(t => t.id !== id));
+                setSlots(slots.filter(s => s.businessTypeId !== id));
+            };
+
+            const addSlot = (slot) => {
+                setSlots([...slots, { ...slot, id: Date.now() }]);
+            };
+
+            const updateSlot = (id, updatedSlot) => {
+                setSlots(slots.map(s => s.id === id ? { ...s, ...updatedSlot } : s));
+            };
+
+            const deleteSlot = (id) => {
+                setSlots(slots.filter(s => s.id !== id));
+            };
+
+            const addBooking = (booking) => {
+                setBookings([...bookings, { ...booking, id: Date.now(), createdAt: new Date().toISOString() }]);
+            };
+
+            const deleteBooking = (id) => {
+                setBookings(bookings.filter(b => b.id !== id));
+            };
+
+            return (
+                <div className="app">
+                    <div className="header">
+                        <h1>📋 代行依頼フォーム</h1>
+                        <p>シンプルで効率的な代行業務管理ツール</p>
+                    </div>
+
+                    <div className="nav">
+                        <button 
+                            className={`nav-btn ${currentView === 'admin-types' ? 'active' : ''}`}
+                            onClick={() => setCurrentView('admin-types')}
+                        >
+                            依頼タイプ管理
+                        </button>
+                        <button 
+                            className={`nav-btn ${currentView === 'admin-slots' ? 'active' : ''}`}
+                            onClick={() => setCurrentView('admin-slots')}
+                        >
+                            受付枠管理
+                        </button>
+                        <button 
+                            className={`nav-btn ${currentView === 'admin-bookings' ? 'active' : ''}`}
+                            onClick={() => setCurrentView('admin-bookings')}
+                        >
+                            依頼一覧
+                        </button>
+                        <button 
+                            className={`nav-btn ${currentView === 'booking' ? 'active' : ''}`}
+                            onClick={() => setCurrentView('booking')}
+                        >
+                            依頼フォーム
+                        </button>
+                    </div>
+
+                    <GoogleCalendarConnect onConnectionChange={setCalendarConnected} />
+
+                    {currentView === 'admin-types' && (
+                        <BusinessTypeManager 
+                            businessTypes={businessTypes}
+                            addBusinessType={addBusinessType}
+                            updateBusinessType={updateBusinessType}
+                            deleteBusinessType={deleteBusinessType}
+                        />
+                    )}
+
+                    {currentView === 'admin-slots' && (
+                        <SlotManager 
+                            businessTypes={businessTypes}
+                            slots={slots}
+                            addSlot={addSlot}
+                            updateSlot={updateSlot}
+                            deleteSlot={deleteSlot}
+                        />
+                    )}
+
+                    {currentView === 'admin-bookings' && (
+                        <BookingManager 
+                            bookings={bookings}
+                            businessTypes={businessTypes}
+                            deleteBooking={deleteBooking}
+                        />
+                    )}
+
+                    {currentView === 'booking' && (
+                        <BookingForm 
+                            businessTypes={businessTypes}
+                            slots={slots}
+                            bookings={bookings}
+                            addBooking={addBooking}
+                        />
+                    )}
+                </div>
+            );
+        }
+
+        function BusinessTypeManager({ businessTypes, addBusinessType, updateBusinessType, deleteBusinessType }) {
+            const [isAdding, setIsAdding] = useState(false);
+            const [editingId, setEditingId] = useState(null);
+
+            return (
+                <>
+                    <div className="card">
+                        <h2>📝 依頼タイプ管理</h2>
+                        <p className="card-description">
+                            提供する代行業務の種類を設定します。それぞれの業務に必要な時間や入力項目をカスタマイズできます。
+                        </p>
+
+                        {businessTypes.length === 0 ? (
+                            <div className="empty-state">
+                                <div className="empty-state-icon">📋</div>
+                                <h3>依頼タイプがまだありません</h3>
+                                <p>下のボタンから最初の依頼タイプを追加しましょう</p>
+                            </div>
+                        ) : (
+                            <div className="item-list">
+                                {businessTypes.map(type => (
+                                    <div key={type.id} className="item-card">
+                                        <div className="item-header">
+                                            <div>
+                                                <div className="item-title">{type.name}</div>
+                                                <div className="item-meta">
+                                                    <div className="item-meta-item">
+                                                        ⏱️ {type.duration}分
+                                                    </div>
+                                                    <div className="item-meta-item">
+                                                        📝 {type.fields.length}個の入力項目
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div className="item-actions">
+                                                <button 
+                                                    className="btn btn-secondary btn-small"
+                                                    onClick={() => setEditingId(type.id)}
+                                                >
+                                                    編集
+                                                </button>
+                                                <button 
+                                                    className="btn btn-danger btn-small"
+                                                    onClick={() => {
+                                                        if (confirm(`「${type.name}」を削除しますか？`)) {
+                                                            deleteBusinessType(type.id);
+                                                        }
+                                                    }}
+                                                >
+                                                    削除
+                                                </button>
+                                            </div>
+                                        </div>
+                                        {type.description && (
+                                            <p style={{color: 'var(--text-light)', marginTop: '0.75rem', fontSize: '0.95rem'}}>
+                                                {type.description}
+                                            </p>
+                                        )}
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+
+                        <button 
+                            className="btn btn-primary"
+                            style={{marginTop: '1.5rem'}}
+                            onClick={() => setIsAdding(true)}
+                        >
+                            ✨ 新しい依頼タイプを追加
+                        </button>
+                    </div>
+
+                    {isAdding && (
+                        <BusinessTypeForm 
+                            onSave={(type) => {
+                                addBusinessType(type);
+                                setIsAdding(false);
+                            }}
+                            onCancel={() => setIsAdding(false)}
+                        />
+                    )}
+
+                    {editingId && (
+                        <BusinessTypeForm 
+                            initialData={businessTypes.find(t => t.id === editingId)}
+                            onSave={(type) => {
+                                updateBusinessType(editingId, type);
+                                setEditingId(null);
+                            }}
+                            onCancel={() => setEditingId(null)}
+                        />
+                    )}
+                </>
+            );
+        }
+
+        function BusinessTypeForm({ initialData, onSave, onCancel }) {
+            const [name, setName] = useState(initialData?.name || '');
+            const [description, setDescription] = useState(initialData?.description || '');
+            const [duration, setDuration] = useState(initialData?.duration || 30);
+            const [fields, setFields] = useState(initialData?.fields || []);
+            const [newFieldLabel, setNewFieldLabel] = useState('');
+            const [newFieldType, setNewFieldType] = useState('text');
+            const [newFieldRequired, setNewFieldRequired] = useState(false);
+            const [newFieldOptions, setNewFieldOptions] = useState(['']);
+            const [newFieldNote, setNewFieldNote] = useState('');
+
+            const addField = () => {
+                if (!newFieldLabel.trim()) return;
+                
+                const hasOptions = FIELD_TYPES[newFieldType].hasOptions;
+                const options = hasOptions ? newFieldOptions.filter(o => o.trim()) : [];
+                
+                if (hasOptions && options.length === 0) {
+                    alert('選択肢を最低1つ追加してください');
+                    return;
+                }
+
+                setFields([...fields, {
+                    id: Date.now(),
+                    label: newFieldLabel,
+                    type: newFieldType,
+                    required: newFieldRequired,
+                    options: options,
+                    note: newFieldNote
+                }]);
+                setNewFieldLabel('');
+                setNewFieldType('text');
+                setNewFieldRequired(false);
+                setNewFieldOptions(['']);
+                setNewFieldNote('');
+            };
+
+            const removeField = (id) => {
+                setFields(fields.filter(f => f.id !== id));
+            };
+
+            const addOption = () => {
+                setNewFieldOptions([...newFieldOptions, '']);
+            };
+
+            const updateOption = (index, value) => {
+                const updated = [...newFieldOptions];
+                updated[index] = value;
+                setNewFieldOptions(updated);
+            };
+
+            const removeOption = (index) => {
+                setNewFieldOptions(newFieldOptions.filter((_, i) => i !== index));
+            };
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                if (!name.trim()) {
+                    alert('業務名を入力してください');
+                    return;
+                }
+                if (fields.length === 0) {
+                    alert('最低1つの入力項目を追加してください');
+                    return;
+                }
+                onSave({ name, description, duration: parseInt(duration), fields });
+            };
+
+            return (
+                <div className="modal">
+                    <div className="modal-content">
+                        <div className="modal-header">
+                            <h3>{initialData ? '依頼タイプを編集' : '新しい依頼タイプ'}</h3>
+                            <button className="close-btn" onClick={onCancel}>×</button>
+                        </div>
+
+                        <form onSubmit={handleSubmit}>
+                            <div className="form-group">
+                                <label>依頼業務名 *</label>
+                                <input 
+                                    type="text"
+                                    placeholder="例: 契約書巻取り業務、入会案内"
+                                    value={name}
+                                    onChange={(e) => setName(e.target.value)}
+                                    required
+                                />
+                            </div>
+
+                            <div className="form-group">
+                                <label>説明（任意）</label>
+                                <textarea
+                                    placeholder="依頼業務の詳細説明"
+                                    value={description}
+                                    onChange={(e) => setDescription(e.target.value)}
+                                />
+                            </div>
+
+                            <div className="form-group">
+                                <label>所要時間（分） *</label>
+                                <input 
+                                    type="number"
+                                    min="15"
+                                    step="15"
+                                    value={duration}
+                                    onChange={(e) => setDuration(e.target.value)}
+                                    required
+                                />
+                            </div>
+
+                            <div className="field-builder">
+                                <h3>入力項目設定</h3>
+                                <div className="info-box">
+                                    💡 依頼者に入力してもらう項目を追加してください（名前、電話番号、依頼内容など）
+                                    </div>
+
+                                {fields.length > 0 && (
+                                    <div className="field-list">
+                                        {fields.map(field => (
+                                            <div key={field.id} className="field-item">
+                                                <div className="field-item-content">
+                                                    <div className="field-item-label">{field.label}</div>
+                                                    <div className="field-item-type">
+                                                        {FIELD_TYPES[field.type].label} {field.required && '(必須)'}
+                                                    </div>
+                                                    {field.options && field.options.length > 0 && (
+                                                        <div className="field-item-options">
+                                                            選択肢: {field.options.join(', ')}
+                                                        </div>
+                                                    )}
+                                                    {field.note && (
+                                                        <div className="field-item-note">
+                                                            💡 {field.note}
+                                                        </div>
+                                                    )}
+                                                </div>
+                                                <button 
+                                                    type="button"
+                                                    className="btn btn-danger btn-small"
+                                                    onClick={() => removeField(field.id)}
+                                                >
+                                                    削除
+                                                </button>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+
+                                <div className="field-add-container">
+                                    <div className="form-row" style={{marginBottom: '1rem'}}>
+                                        <div className="form-group" style={{marginBottom: 0}}>
+                                            <input 
+                                                type="text"
+                                                placeholder="項目名（例: お名前）"
+                                                value={newFieldLabel}
+                                                onChange={(e) => setNewFieldLabel(e.target.value)}
+                                            />
+                                        </div>
+                                        <div className="form-group" style={{marginBottom: 0}}>
+                                            <select 
+                                                value={newFieldType}
+                                                onChange={(e) => {
+                                                    setNewFieldType(e.target.value);
+                                                    setNewFieldOptions(['']);
+                                                }}
+                                            >
+                                                {Object.entries(FIELD_TYPES).map(([key, value]) => (
+                                                    <option key={key} value={key}>{value.label}</option>
+                                                ))}
+                                            </select>
+                                        </div>
+                                    </div>
+                                    
+                                    {FIELD_TYPES[newFieldType].hasOptions && (
+                                        <div className="options-editor">
+                                            <h4>選択肢を設定</h4>
+                                            {newFieldOptions.map((option, index) => (
+                                                <div key={index} className="option-item">
+                                                    <input
+                                                        type="text"
+                                                        placeholder={`選択肢 ${index + 1}`}
+                                                        value={option}
+                                                        onChange={(e) => updateOption(index, e.target.value)}
+                                                    />
+                                                    {newFieldOptions.length > 1 && (
+                                                        <button
+                                                            type="button"
+                                                            className="btn btn-danger btn-small"
+                                                            onClick={() => removeOption(index)}
+                                                        >
+                                                            削除
+                                                        </button>
+                                                    )}
+                                                </div>
+                                            ))}
+                                            <button
+                                                type="button"
+                                                className="btn btn-secondary btn-small"
+                                                onClick={addOption}
+                                            >
+                                                + 選択肢を追加
+                                            </button>
+                                        </div>
+                                    )}
+
+                                    <div className="form-group" style={{marginTop: '1rem', marginBottom: '0'}}>
+                                        <input
+                                            type="text"
+                                            placeholder="備考・注意事項（任意）例: ハイフンなしで入力してください"
+                                            value={newFieldNote}
+                                            onChange={(e) => setNewFieldNote(e.target.value)}
+                                        />
+                                    </div>
+
+                                    <div style={{display: 'flex', gap: '1rem', alignItems: 'center', marginTop: '1rem'}}>
+                                        <label style={{display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer'}}>
+                                            <input 
+                                                type="checkbox"
+                                                checked={newFieldRequired}
+                                                onChange={(e) => setNewFieldRequired(e.target.checked)}
+                                            />
+                                            必須項目にする
+                                        </label>
+                                        <button 
+                                            type="button"
+                                            className="btn btn-primary btn-small"
+                                            onClick={addField}
+                                            style={{marginLeft: 'auto'}}
+                                        >
+                                            ➕ 項目を追加
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div style={{display: 'flex', gap: '0.75rem', marginTop: '2rem'}}>
+                                <button type="submit" className="btn btn-primary" style={{flex: 1}}>
+                                    💾 保存する
+                                </button>
+                                <button type="button" className="btn btn-secondary" onClick={onCancel}>
+                                    キャンセル
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            );
+        }
+
+        // SlotManager, SlotForm, BookingManager, BookingForm components follow same pattern...
+        // (継続して実装 - 文字数制限のため省略していますが、同じデザインパターンで実装)
+
+        function SlotManager({ businessTypes, slots, addSlot, updateSlot, deleteSlot }) {
+            const [isAdding, setIsAdding] = useState(false);
+            const [editingSlot, setEditingSlot] = useState(null);
+
+            return (
+                <>
+                    <div className="card">
+                        <h2>🕒 受付枠管理</h2>
+                        <p className="card-description">
+                            各依頼業務の受付時間帯を設定します。担当者ごとに異なる時間帯を設定できます。
+                        </p>
+
+                        {slots.length === 0 ? (
+                            <div className="empty-state">
+                                <div className="empty-state-icon">🕒</div>
+                                <h3>受付枠がまだありません</h3>
+                                <p>下のボタンから受付枠を追加しましょう</p>
+                            </div>
+                        ) : (
+                            <div className="item-list">
+                                {slots.map(slot => {
+                                    const businessType = businessTypes.find(t => t.id === slot.businessTypeId);
+                                    return (
+                                        <div key={slot.id} className="item-card">
+                                            <div className="item-header">
+                                                <div>
+                                                    <div className="item-title">{businessType?.name || '不明な業務'}</div>
+                                                    <div className="item-meta">
+                                                        <div className="item-meta-item">
+                                                            👤 {slot.staffName}
+                                                        </div>
+                                                        <div className="item-meta-item">
+                                                            🕐 {slot.startTime} - {slot.endTime}
+                                                        </div>
+                                                    </div>
+                                                    <div className="days-display">
+                                                        {slot.daysOfWeek.map(day => (
+                                                            <span key={day} className="day-badge">{day}</span>
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                                <div style={{display: 'flex', gap: '0.5rem'}}>
+                                                    <button 
+                                                        className="btn btn-secondary btn-small"
+                                                        onClick={() => setEditingSlot(slot)}
+                                                    >
+                                                        編集
+                                                    </button>
+                                                    <button 
+                                                        className="btn btn-danger btn-small"
+                                                        onClick={() => {
+                                                            if (confirm('この予約枠を削除しますか？')) {
+                                                                deleteSlot(slot.id);
+                                                            }
+                                                        }}
+                                                    >
+                                                        削除
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        )}
+
+                        <button 
+                            className="btn btn-primary"
+                            style={{marginTop: '1.5rem'}}
+                            onClick={() => setIsAdding(true)}
+                            disabled={businessTypes.length === 0}
+                        >
+                            ✨ 新しい受付枠を追加
+                        </button>
+                        {businessTypes.length === 0 && (
+                            <p style={{color: 'var(--text-light)', marginTop: '0.75rem', fontSize: '0.9rem'}}>
+                                ※先に依頼タイプを作成してください
+                            </p>
+                        )}
+                    </div>
+
+                    {isAdding && (
+                        <SlotForm 
+                            businessTypes={businessTypes}
+                            onSave={(slot) => {
+                                addSlot(slot);
+                                setIsAdding(false);
+                            }}
+                            onCancel={() => setIsAdding(false)}
+                        />
+                    )}
+                    
+                    {editingSlot && (
+                        <SlotForm 
+                            businessTypes={businessTypes}
+                            editingSlot={editingSlot}
+                            onSave={(slot) => {
+                                updateSlot(editingSlot.id, slot);
+                                setEditingSlot(null);
+                            }}
+                            onCancel={() => setEditingSlot(null)}
+                        />
+                    )}
+                </>
+            );
+        }
+
+        function SlotForm({ businessTypes, editingSlot, onSave, onCancel }) {
+            const [businessTypeId, setBusinessTypeId] = useState(editingSlot?.businessTypeId || businessTypes[0]?.id || '');
+            const [staffName, setStaffName] = useState(editingSlot?.staffName || '');
+            const [daysOfWeek, setDaysOfWeek] = useState(editingSlot?.daysOfWeek || []);
+            const [startTime, setStartTime] = useState(editingSlot?.startTime || '09:00');
+            const [endTime, setEndTime] = useState(editingSlot?.endTime || '17:00');
+
+            const allDays = ['月', '火', '水', '木', '金', '土', '日'];
+
+            const toggleDay = (day) => {
+                if (daysOfWeek.includes(day)) {
+                    setDaysOfWeek(daysOfWeek.filter(d => d !== day));
+                } else {
+                    setDaysOfWeek([...daysOfWeek, day]);
+                }
+            };
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                if (!businessTypeId || !staffName.trim()) {
+                    alert('業務タイプと担当者名を入力してください');
+                    return;
+                }
+                if (daysOfWeek.length === 0) {
+                    alert('最低1つの曜日を選択してください');
+                    return;
+                }
+                onSave({ 
+                    businessTypeId: parseInt(businessTypeId), 
+                    staffName, 
+                    daysOfWeek, 
+                    startTime, 
+                    endTime 
+                });
+            };
+
+            return (
+                <div className="modal">
+                    <div className="modal-content">
+                        <div className="modal-header">
+                            <h3>{editingSlot ? '受付枠を編集' : '新しい受付枠'}</h3>
+                            <button className="close-btn" onClick={onCancel}>×</button>
+                        </div>
+
+                        <form onSubmit={handleSubmit}>
+                            <div className="form-group">
+                                <label>依頼タイプ *</label>
+                                <select 
+                                    value={businessTypeId}
+                                    onChange={(e) => setBusinessTypeId(e.target.value)}
+                                    required
+                                >
+                                    {businessTypes.map(type => (
+                                        <option key={type.id} value={type.id}>
+                                            {type.name}（{type.duration}分）
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+
+                            <div className="form-group">
+                                <label>担当者名 *</label>
+                                <input 
+                                    type="text"
+                                    placeholder="例: 山田太郎"
+                                    value={staffName}
+                                    onChange={(e) => setStaffName(e.target.value)}
+                                    required
+                                />
+                            </div>
+
+                            <div className="form-group">
+                                <label>対応曜日 * （複数選択可）</label>
+                                <div className="checkbox-group">
+                                    {allDays.map(day => (
+                                        <div key={day} className="checkbox-item">
+                                            <input 
+                                                type="checkbox"
+                                                id={`day-${day}`}
+                                                checked={daysOfWeek.includes(day)}
+                                                onChange={() => toggleDay(day)}
+                                            />
+                                            <label htmlFor={`day-${day}`}>{day}曜日</label>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="form-row">
+                                <div className="form-group">
+                                    <label>開始時刻 *</label>
+                                    <input 
+                                        type="time"
+                                        value={startTime}
+                                        onChange={(e) => setStartTime(e.target.value)}
+                                        required
+                                    />
+                                </div>
+                                <div className="form-group">
+                                    <label>終了時刻 *</label>
+                                    <input 
+                                        type="time"
+                                        value={endTime}
+                                        onChange={(e) => setEndTime(e.target.value)}
+                                        required
+                                    />
+                                </div>
+                            </div>
+
+                            <div style={{display: 'flex', gap: '0.75rem', marginTop: '2rem'}}>
+                                <button type="submit" className="btn btn-primary" style={{flex: 1}}>
+                                    💾 保存する
+                                </button>
+                                <button type="button" className="btn btn-secondary" onClick={onCancel}>
+                                    キャンセル
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            );
+        }
+
+        function BookingManager({ bookings, businessTypes, deleteBooking }) {
+            if (bookings.length === 0) {
+                return (
+                    <div className="card">
+                        <h2>📋 依頼一覧</h2>
+                        <div className="empty-state">
+                            <div className="empty-state-icon">📋</div>
+                            <h3>まだ依頼がありません</h3>
+                            <p>依頼が入ると、ここに表示されます</p>
+                        </div>
+                    </div>
+                );
+            }
+
+            const sortedBookings = [...bookings].sort((a, b) => {
+                const dateA = new Date(a.date + 'T' + a.time);
+                const dateB = new Date(b.date + 'T' + b.time);
+                return dateB - dateA;
+            });
+
+            return (
+                <div className="card">
+                    <h2>📋 依頼一覧（{bookings.length}件）</h2>
+                    <div className="item-list">
+                        {sortedBookings.map(booking => {
+                            const businessType = businessTypes.find(t => t.id === booking.businessTypeId);
+                            const date = new Date(booking.date + 'T00:00:00');
+                            const weekday = ['日', '月', '火', '水', '木', '金', '土'][date.getDay()];
+                            
+                            const firstFieldValue = Object.values(booking.formData)[0] || '名前なし';
+
+                            return (
+                                <div key={booking.id} className="item-card">
+                                    <div className="item-header">
+                                        <div>
+                                            <div className="item-title">{firstFieldValue}</div>
+                                            <div className="item-meta">
+                                                <div className="item-meta-item">
+                                                    <span className="badge badge-primary">{businessType?.name || '不明'}</span>
+                                                </div>
+                                                <div className="item-meta-item">
+                                                    👤 {booking.staffName}
+                                                </div>
+                                                <div className="item-meta-item">
+                                                    📅 {booking.date}（{weekday}）{booking.time}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <button 
+                                            className="btn btn-danger btn-small"
+                                            onClick={() => {
+                                                if (confirm('この依頼を削除しますか？')) {
+                                                    deleteBooking(booking.id);
+                                                }
+                                            }}
+                                        >
+                                            削除
+                                        </button>
+                                    </div>
+                                    <div style={{marginTop: '1rem', display: 'flex', flexDirection: 'column', gap: '0.5rem'}}>
+                                        {Object.entries(booking.formData).map(([key, value], index) => {
+                                            if (index === 0) return null;
+                                            
+                                            const displayValue = Array.isArray(value) ? value.join(', ') : value;
+                                            
+                                            return (
+                                                <div key={key} style={{color: 'var(--text-light)', fontSize: '0.95rem'}}>
+                                                    <strong>{key}:</strong> {displayValue}
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+                </div>
+            );
+        }
+
+        // 週間カレンダー+時間選択コンポーネント
+        function WeeklyCalendarTimePicker({ selectedDate, selectedTime, onDateTimeSelect, businessType, slots, bookings, calendarEvents, isLoadingEvents }) {
+            const [currentWeekStart, setCurrentWeekStart] = useState(() => {
+                const today = new Date();
+                const day = today.getDay();
+                const diff = today.getDate() - day + (day === 0 ? -6 : 1);
+                return new Date(today.setDate(diff));
+            });
+
+            const getWeekDates = () => {
+                const dates = [];
+                for (let i = 0; i < 7; i++) {
+                    const date = new Date(currentWeekStart);
+                    date.setDate(currentWeekStart.getDate() + i);
+                    dates.push(date);
+                }
+                return dates;
+            };
+
+            const weekDates = getWeekDates();
+            const dayNames = ['月', '火', '水', '木', '金', '土', '日'];
+
+            const prevWeek = () => {
+                const newDate = new Date(currentWeekStart);
+                newDate.setDate(newDate.getDate() - 7);
+                setCurrentWeekStart(newDate);
+            };
+
+            const nextWeek = () => {
+                const newDate = new Date(currentWeekStart);
+                newDate.setDate(newDate.getDate() + 7);
+                setCurrentWeekStart(newDate);
+            };
+
+            // 全時間枠を生成（08:00〜23:00）
+            const getAllTimeSlots = () => {
+                const times = [];
+                for (let hour = 8; hour < 23; hour++) {
+                    times.push(`${String(hour).padStart(2, '0')}:00`);
+                    times.push(`${String(hour).padStart(2, '0')}:30`);
+                }
+                return times;
+            };
+
+            const allTimeSlots = getAllTimeSlots();
+
+            // 指定日時が予約可能かチェック
+            const isTimeAvailable = (date, time) => {
+                const dateStr = date.toISOString().split('T')[0];
+                const dayOfWeek = dayNames[date.getDay() === 0 ? 6 : date.getDay() - 1];
+                
+                const applicableSlots = slots.filter(slot => 
+                    slot.businessTypeId === businessType.id && 
+                    slot.daysOfWeek.includes(dayOfWeek)
+                );
+
+                if (applicableSlots.length === 0) return false;
+
+                for (const slot of applicableSlots) {
+                    const [timeHour, timeMin] = time.split(':').map(Number);
+                    const [startHour, startMin] = slot.startTime.split(':').map(Number);
+                    const [endHour, endMin] = slot.endTime.split(':').map(Number);
+                    
+                    const timeMinutes = timeHour * 60 + timeMin;
+                    const startMinutes = startHour * 60 + startMin;
+                    const endMinutes = endHour * 60 + endMin;
+                    
+                    if (timeMinutes >= startMinutes && timeMinutes < endMinutes) {
+                        const isBooked = bookings.some(b => 
+                            b.date === dateStr && 
+                            b.time === time &&
+                            b.businessTypeId === businessType.id &&
+                            b.staffName === slot.staffName
+                        );
+
+                        const isBusyInCalendar = isTimeSlotBusy(
+                            calendarEvents[dateStr] || [], 
+                            time, 
+                            businessType.duration,
+                            dateStr
+                        );
+                        
+                        if (!isBooked && !isBusyInCalendar) {
+                            return true;
+                        }
+                    }
+                }
+
+                return false;
+            };
+
+            return (
+                <div className="calendar-container">
+                    <div className="calendar-header">
+                        <h3>週間予定</h3>
+                        <div className="calendar-nav">
+                            <button type="button" className="calendar-nav-btn" onClick={prevWeek}>←</button>
+                            <button type="button" className="calendar-nav-btn" onClick={nextWeek}>→</button>
+                        </div>
+                    </div>
+                    <div style={{overflowX: 'auto', overflowY: 'auto', maxHeight: '600px'}}>
+                        <div style={{display: 'grid', gridTemplateColumns: '60px repeat(7, 1fr)', minWidth: '900px', gap: '1px', background: 'var(--border)'}}>
+                            {/* ヘッダー行 */}
+                            <div style={{background: 'white', padding: '0.75rem', fontWeight: 600, textAlign: 'center'}}></div>
+                            {weekDates.map((date, index) => {
+                                const isToday = new Date().toDateString() === date.toDateString();
+                                return (
+                                    <div key={index} style={{
+                                        background: isToday ? 'var(--primary-light)' : 'white',
+                                        padding: '0.75rem',
+                                        fontWeight: 600,
+                                        textAlign: 'center',
+                                        color: isToday ? 'var(--primary)' : 'var(--text)'
+                                    }}>
+                                        {dayNames[date.getDay() === 0 ? 6 : date.getDay() - 1]}<br/>
+                                        {date.getMonth() + 1}/{date.getDate()}
+                                    </div>
+                                );
+                            })}
+                            
+                            {/* 時間枠グリッド */}
+                            {allTimeSlots.map((time, timeIndex) => (
+                                <React.Fragment key={timeIndex}>
+                                    {/* 時間ラベル */}
+                                    <div style={{
+                                        background: 'white',
+                                        padding: '0.5rem',
+                                        fontSize: '0.85rem',
+                                        textAlign: 'center',
+                                        color: 'var(--text-light)',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center'
+                                    }}>
+                                        {time}
+                                    </div>
+                                    
+                                    {/* 各日の時間枠 */}
+                                    {weekDates.map((date, dateIndex) => {
+                                        const dateStr = date.toISOString().split('T')[0];
+                                        const available = isTimeAvailable(date, time);
+                                        const isSelected = selectedDate === dateStr && selectedTime === time;
+                                        const isToday = new Date().toDateString() === date.toDateString();
+                                        
+                                        return (
+                                            <div
+                                                key={dateIndex}
+                                                onClick={() => available && onDateTimeSelect(dateStr, time, '')}
+                                                style={{
+                                                    background: isSelected 
+                                                        ? 'var(--primary)' 
+                                                        : available
+                                                        ? 'rgba(99, 102, 241, 0.1)'
+                                                        : '#f3f4f6',
+                                                    padding: '0.75rem',
+                                                    cursor: available ? 'pointer' : 'not-allowed',
+                                                    transition: 'all 0.2s ease',
+                                                    position: 'relative',
+                                                    minHeight: '40px',
+                                                    border: isSelected ? '3px solid var(--primary)' : 'none',
+                                                    boxSizing: 'border-box'
+                                                }}
+                                                onMouseEnter={(e) => {
+                                                    if (available && !isSelected) {
+                                                        e.target.style.background = 'rgba(99, 102, 241, 0.25)';
+                                                    }
+                                                }}
+                                                onMouseLeave={(e) => {
+                                                    if (available && !isSelected) {
+                                                        e.target.style.background = 'rgba(99, 102, 241, 0.1)';
+                                                    }
+                                                }}
+                                            >
+                                                {isSelected && (
+                                                    <div style={{
+                                                        position: 'absolute',
+                                                        inset: 0,
+                                                        display: 'flex',
+                                                        alignItems: 'center',
+                                                        justifyContent: 'center',
+                                                        color: 'white',
+                                                        fontWeight: 600,
+                                                        fontSize: '1.2rem'
+                                                    }}>
+                                                        ✓
+                                                    </div>
+                                                )}
+                                            </div>
+                                        );
+                                    })}
+                                </React.Fragment>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        function BookingForm({ businessTypes, slots, bookings, addBooking}) {
+            const [step, setStep] = useState(1);
+            const [selectedBusinessTypeId, setSelectedBusinessTypeId] = useState(null);
+            const [formData, setFormData] = useState({});
+            const [selectedDate, setSelectedDate] = useState('');
+            const [selectedTime, setSelectedTime] = useState('');
+            const [selectedStaffName, setSelectedStaffName] = useState('');
+            const [submitted, setSubmitted] = useState(false);
+            const [calendarEvents, setCalendarEvents] = useState({});
+            const [isLoadingEvents, setIsLoadingEvents] = useState(false);
+
+            const selectedBusinessType = businessTypes.find(t => t.id === selectedBusinessTypeId);
+            const availableSlots = slots.filter(s => s.businessTypeId === selectedBusinessTypeId);
+
+            // step3に進んだら、週間分のGoogleカレンダー予定を取得
+            useEffect(() => {
+                if (step === 3 && selectedBusinessType) {
+                    setIsLoadingEvents(true);
+                    
+                    // 今後14日分のイベントを一括取得
+                    const promises = [];
+                    for (let i = 0; i < 14; i++) {
+                        const date = new Date();
+                        date.setDate(date.getDate() + i);
+                        const dateStr = date.toISOString().split('T')[0];
+                        promises.push(
+                            getCalendarEvents(dateStr).then(events => ({ date: dateStr, events }))
+                        );
+                    }
+                    
+                    Promise.all(promises)
+                        .then(results => {
+                            const eventsMap = {};
+                            results.forEach(({ date, events }) => {
+                                eventsMap[date] = events;
+                            });
+                            setCalendarEvents(eventsMap);
+                            setIsLoadingEvents(false);
+                        })
+                        .catch(err => {
+                            console.error('Failed to load calendar events:', err);
+                            setCalendarEvents({});
+                            setIsLoadingEvents(false);
+                        });
+                }
+            }, [step, selectedBusinessType]);
+
+            const availableDates = [];
+            for (let i = 0; i < 14; i++) {
+                const date = new Date();
+                date.setDate(date.getDate() + i);
+                availableDates.push(date.toISOString().split('T')[0]);
+            }
+
+            // 週間カレンダーを使用するため、このgetAvailableTimeSlots関数は不要
+            // const getAvailableTimeSlots = () => {
+            //     if (!selectedDate || availableSlots.length === 0) return [];
+            //     
+            //     const date = new Date(selectedDate + 'T00:00:00');
+            //     const dayOfWeek = ['日', '月', '火', '水', '木', '金', '土'][date.getDay()];
+            //     
+            //     const applicableSlots = availableSlots.filter(slot => 
+            //         slot.daysOfWeek.includes(dayOfWeek)
+            //     );
+            //
+            //     const times = [];
+            //     applicableSlots.forEach(slot => {
+            //         const [startHour, startMin] = slot.startTime.split(':').map(Number);
+            //         const [endHour, endMin] = slot.endTime.split(':').map(Number);
+            //         
+            //         let currentHour = startHour;
+            //         let currentMin = startMin;
+            //         
+            //         while (currentHour < endHour || (currentHour === endHour && currentMin < endMin)) {
+            //             const timeStr = `${String(currentHour).padStart(2, '0')}:${String(currentMin).padStart(2, '0')}`;
+            //             
+            //             const isBooked = bookings.some(b => 
+            //                 b.date === selectedDate && 
+            //                 b.time === timeStr &&
+            //                 b.businessTypeId === selectedBusinessTypeId &&
+            //                 b.staffName === slot.staffName
+            //             );
+            //
+            //             // Googleカレンダーの予定との重複チェック
+            //             const isBusyInCalendar = isTimeSlotBusy(
+            //                 calendarEvents[selectedDate] || [], 
+            //                 timeStr, 
+            //                 selectedBusinessType.duration,
+            //                 selectedDate
+            //             );
+            //             
+            //             if (!isBooked && !isBusyInCalendar) {
+            //                 times.push({ time: timeStr, staffName: slot.staffName });
+            //             }
+            //             
+            //             currentMin += selectedBusinessType.duration;
+            //             if (currentMin >= 60) {
+            //                 currentHour += Math.floor(currentMin / 60);
+            //                 currentMin = currentMin % 60;
+            //             }
+            //         }
+            //     });
+            //
+            //     return times;
+            // };
+
+            // const availableTimeSlots = getAvailableTimeSlots();
+
+
+            const handleFieldChange = (fieldLabel, value) => {
+                setFormData({...formData, [fieldLabel]: value});
+            };
+
+            const handleCheckboxesChange = (fieldLabel, option, checked) => {
+                const current = formData[fieldLabel] || [];
+                if (checked) {
+                    handleFieldChange(fieldLabel, [...current, option]);
+                } else {
+                    handleFieldChange(fieldLabel, current.filter(o => o !== option));
+                }
+            };
+
+            const handleSubmit = async (e) => {
+                e.preventDefault();
+                
+                addBooking({
+                    businessTypeId: selectedBusinessTypeId,
+                    staffName: selectedStaffName,
+                    date: selectedDate,
+                    time: selectedTime,
+                    formData
+                });
+
+                // Googleカレンダーに予定を追加
+                try {
+                    const [hours, minutes] = selectedTime.split(':').map(Number);
+                    const startDateTime = new Date(selectedDate + 'T00:00:00');
+                    startDateTime.setHours(hours, minutes, 0);
+                    
+                    const endDateTime = new Date(startDateTime);
+                    endDateTime.setMinutes(endDateTime.getMinutes() + selectedBusinessType.duration);
+
+                    const eventTitle = `${selectedBusinessType.name} - ${Object.values(formData)[0] || '依頼'}`;
+                    const eventDescription = `担当者: ${selectedStaffName}\n` +
+                        Object.entries(formData).map(([key, value]) => `${key}: ${value}`).join('\n');
+
+                    await addCalendarEvent(
+                        eventTitle,
+                        eventDescription,
+                        startDateTime.toISOString(),
+                        endDateTime.toISOString()
+                    );
+                } catch (err) {
+                    console.error('Googleカレンダーへの登録に失敗しました:', err);
+                    // エラーでも依頼は完了とする
+                }
+                
+                setSubmitted(true);
+                
+                setTimeout(() => {
+                    setStep(1);
+                    setSelectedBusinessTypeId(null);
+                    setFormData({});
+                    setSelectedDate('');
+                    setSelectedTime('');
+                    setSelectedStaffName('');
+                    setSubmitted(false);
+                    setCalendarEvents({});
+                }, 3000);
+            };
+
+            if (businessTypes.length === 0) {
+                return (
+                    <div className="card">
+                        <div className="empty-state">
+                            <div className="empty-state-icon">📋</div>
+                            <h3>依頼タイプが設定されていません</h3>
+                            <p>管理者が依頼タイプを設定するまでお待ちください</p>
+                        </div>
+                    </div>
+                );
+            }
+
+            if (submitted) {
+                return (
+                    <div className="card">
+                        <div className="success-message">
+                            <h3>✅ 依頼が完了しました！</h3>
+                            <p>担当者より確認のご連絡をさせていただきます。</p>
+                        </div>
+                    </div>
+                );
+            }
+
+            if (step === 1) {
+                return (
+                    <div className="card">
+                        <h2>依頼タイプを選択してください</h2>
+                        <p className="card-description">ご希望の依頼業務を選んでください</p>
+                        
+                        <div className="item-list">
+                            {businessTypes.map(type => (
+                                <div 
+                                    key={type.id} 
+                                    className="item-card"
+                                    style={{cursor: 'pointer'}}
+                                    onClick={() => {
+                                        setSelectedBusinessTypeId(type.id);
+                                        setStep(2);
+                                    }}
+                                >
+                                    <div className="item-title">{type.name}</div>
+                                    <div className="item-meta">
+                                        <div className="item-meta-item">⏱️ 所要時間: {type.duration}分</div>
+                                    </div>
+                                    {type.description && (
+                                        <p style={{color: 'var(--text-light)', marginTop: '0.75rem', fontSize: '0.95rem'}}>
+                                            {type.description}
+                                        </p>
+                                    )}
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                );
+            }
+
+            if (step === 2) {
+                return (
+                    <div className="card">
+                        <h2>{selectedBusinessType.name} - 情報入力</h2>
+                        <p className="card-description">必要事項をご入力ください</p>
+                        
+                        <form onSubmit={(e) => {
+                            e.preventDefault();
+                            setStep(3);
+                        }}>
+                            {selectedBusinessType.fields.map(field => (
+                                <div key={field.id} className="form-group">
+                                    <label>
+                                        {field.label}
+                                        {field.required && <span style={{color: 'var(--danger)'}}> *</span>}
+                                    </label>
+                                    
+                                    {field.type === 'text' && (
+                                        <>
+                                            <input
+                                                type="text"
+                                                required={field.required}
+                                                value={formData[field.label] || ''}
+                                                onChange={(e) => handleFieldChange(field.label, e.target.value)}
+                                            />
+                                            {field.note && (
+                                                <div className="help-text">💡 {field.note}</div>
+                                            )}
+                                        </>
+                                    )}
+                                    
+                                    {field.type === 'textarea' && (
+                                        <>
+                                            <textarea
+                                                required={field.required}
+                                                value={formData[field.label] || ''}
+                                                onChange={(e) => handleFieldChange(field.label, e.target.value)}
+                                            />
+                                            {field.note && (
+                                                <div className="help-text">💡 {field.note}</div>
+                                            )}
+                                        </>
+                                    )}
+                                    
+                                    {field.type === 'email' && (
+                                        <>
+                                            <input
+                                                type="email"
+                                                required={field.required}
+                                                value={formData[field.label] || ''}
+                                                onChange={(e) => handleFieldChange(field.label, e.target.value)}
+                                            />
+                                            {field.note && (
+                                                <div className="help-text">💡 {field.note}</div>
+                                            )}
+                                        </>
+                                    )}
+                                    
+                                    {field.type === 'tel' && (
+                                        <>
+                                            <input
+                                                type="tel"
+                                                required={field.required}
+                                                value={formData[field.label] || ''}
+                                                onChange={(e) => handleFieldChange(field.label, e.target.value)}
+                                            />
+                                            {field.note && (
+                                                <div className="help-text">💡 {field.note}</div>
+                                            )}
+                                        </>
+                                    )}
+                                    
+                                    {field.type === 'checkbox' && (
+                                        <>
+                                            <div className="checkbox-item" style={{width: 'fit-content'}}>
+                                                <input
+                                                    type="checkbox"
+                                                    id={`field-${field.id}`}
+                                                    required={field.required}
+                                                    checked={formData[field.label] || false}
+                                                    onChange={(e) => handleFieldChange(field.label, e.target.checked)}
+                                                />
+                                                <label htmlFor={`field-${field.id}`}>同意する</label>
+                                            </div>
+                                            {field.note && (
+                                                <div className="help-text">💡 {field.note}</div>
+                                            )}
+                                        </>
+                                    )}
+                                    
+                                    {field.type === 'radio' && (
+                                        <>
+                                            <div className="checkbox-group">
+                                                {field.options.map((option, index) => (
+                                                    <div key={index} className="checkbox-item">
+                                                        <input
+                                                            type="radio"
+                                                            id={`field-${field.id}-${index}`}
+                                                            name={`field-${field.id}`}
+                                                            required={field.required}
+                                                            checked={formData[field.label] === option}
+                                                            onChange={() => handleFieldChange(field.label, option)}
+                                                        />
+                                                        <label htmlFor={`field-${field.id}-${index}`}>{option}</label>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                            {field.note && (
+                                                <div className="help-text">💡 {field.note}</div>
+                                            )}
+                                        </>
+                                    )}
+                                    
+                                    {field.type === 'checkboxes' && (
+                                        <>
+                                            <div className="checkbox-group">
+                                                {field.options.map((option, index) => (
+                                                    <div key={index} className="checkbox-item">
+                                                        <input
+                                                            type="checkbox"
+                                                            id={`field-${field.id}-${index}`}
+                                                            checked={(formData[field.label] || []).includes(option)}
+                                                            onChange={(e) => handleCheckboxesChange(field.label, option, e.target.checked)}
+                                                        />
+                                                        <label htmlFor={`field-${field.id}-${index}`}>{option}</label>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                            {field.note && (
+                                                <div className="help-text">💡 {field.note}</div>
+                                            )}
+                                        </>
+                                    )}
+                                    
+                                    {field.type === 'select' && (
+                                        <>
+                                            <select
+                                                required={field.required}
+                                                value={formData[field.label] || ''}
+                                                onChange={(e) => handleFieldChange(field.label, e.target.value)}
+                                            >
+                                                <option value="">選択してください</option>
+                                                {field.options.map((option, index) => (
+                                                    <option key={index} value={option}>{option}</option>
+                                                ))}
+                                            </select>
+                                            {field.note && (
+                                                <div className="help-text">💡 {field.note}</div>
+                                            )}
+                                        </>
+                                    )}
+                                </div>
+                            ))}
+                            
+                            <div style={{display: 'flex', gap: '0.75rem', marginTop: '2rem'}}>
+                                <button 
+                                    type="button" 
+                                    className="btn btn-secondary"
+                                    onClick={() => setStep(1)}
+                                >
+                                    戻る
+                                </button>
+                                <button type="submit" className="btn btn-primary" style={{flex: 1}}>
+                                    次へ
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                );
+            }
+
+            return (
+                <div className="card">
+                    <h2>{selectedBusinessType.name} - 日時選択</h2>
+                    <p className="card-description">ご希望の日時を週間カレンダーから選択してください</p>
+                    
+                    <form onSubmit={handleSubmit}>
+                        <WeeklyCalendarTimePicker
+                            selectedDate={selectedDate}
+                            selectedTime={selectedTime}
+                            onDateTimeSelect={(date, time, staffName) => {
+                                setSelectedDate(date);
+                                setSelectedTime(time);
+                                setSelectedStaffName(staffName);
+                            }}
+                            businessType={selectedBusinessType}
+                            slots={slots}
+                            bookings={bookings}
+                            calendarEvents={calendarEvents}
+                            isLoadingEvents={isLoadingEvents}
+                        />
+
+                        <div style={{display: 'flex', gap: '0.75rem', marginTop: '2rem'}}>
+                            <button 
+                                type="button" 
+                                className="btn btn-secondary"
+                                onClick={() => setStep(2)}
+                            >
+                                戻る
+                            </button>
+                            <button 
+                                type="submit" 
+                                className="btn btn-primary" 
+                                style={{flex: 1}}
+                                disabled={!selectedTime}
+                            >
+                                🎉 依頼を確定する
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            );
+        }
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
