@@ -2095,8 +2095,8 @@
                         );
 
                         const isBusyInCalendar = isTimeSlotBusy(
-                            calendarEvents[dateStr] || [], 
-                            time, 
+                            calendarEvents[`date_${dateStr}`] || [],
+                            time,
                             businessType.duration,
                             dateStr
                         );
@@ -2251,8 +2251,15 @@
                         .then(results => {
                             const eventsMap = {};
                             results.forEach(({ date, events }) => {
-                                eventsMap[date] = events;
+                                // date_プレフィックスを追加（Firebaseが配列として解釈するのを防ぐ）
+                                eventsMap[`date_${date}`] = events;
                             });
+                            console.log('📅 Saving calendar events to Firebase:', eventsMap);
+                            console.log('📅 Total dates with events:', Object.keys(eventsMap).length);
+
+                            // Firebaseに保存（依頼者用画面で使用）
+                            saveToStorage('calendarEvents', eventsMap);
+
                             setCalendarEvents(eventsMap);
                             setIsLoadingEvents(false);
                         })

@@ -1972,15 +1972,23 @@
                     const endMinutes = endHour * 60 + endMin;
                     
                     if (timeMinutes >= startMinutes && timeMinutes < endMinutes) {
-                        // Firebaseのbookingsデータだけをチェック
-                        const isBooked = bookings.some(b => 
-                            b.date === dateStr && 
+                        // Firebaseのbookingsデータをチェック
+                        const isBooked = bookings.some(b =>
+                            b.date === dateStr &&
                             b.time === time &&
                             b.businessTypeId === businessType.id &&
                             b.staffName === slot.staffName
                         );
-                        
-                        if (!isBooked) {
+
+                        // Googleカレンダーの予定との重複チェック（date_プレフィックス対応）
+                        const isBusyInCalendar = isTimeSlotBusy(
+                            calendarEvents[`date_${dateStr}`] || [],
+                            time,
+                            businessType.duration,
+                            dateStr
+                        );
+
+                        if (!isBooked && !isBusyInCalendar) {
                             return true;
                         }
                     }
@@ -2113,12 +2121,27 @@
             const selectedBusinessType = businessTypes.find(t => t.id === selectedBusinessTypeId);
             const availableSlots = slots.filter(s => s.businessTypeId === selectedBusinessTypeId);
 
-            // 依頼者用はFirebaseのbookingsデータのみを使用
-            // Googleカレンダー取得は不要（管理者用のみで実施）
+            // 依頼者用はFirebaseからカレンダーイベントを読み込む
+            // 管理者がGoogleカレンダーから取得して保存したデータを使用
             useEffect(() => {
                 if (step === 3) {
-                    setIsLoadingEvents(false);
-                    setCalendarEvents({});
+                    setIsLoadingEvents(true);
+
+                    // Firebaseからカレンダーイベントを読み込む
+                    getFromStorage('calendarEvents').then(events => {
+                        console.log('Loaded calendar events from Firebase:', events);
+                        if (events && typeof events === 'object') {
+                            setCalendarEvents(events);
+                        } else {
+                            console.log('No calendar events found in Firebase');
+                            setCalendarEvents({});
+                        }
+                        setIsLoadingEvents(false);
+                    }).catch(err => {
+                        console.error('Failed to load calendar events from Firebase:', err);
+                        setCalendarEvents({});
+                        setIsLoadingEvents(false);
+                    });
                 }
             }, [step]);
 
